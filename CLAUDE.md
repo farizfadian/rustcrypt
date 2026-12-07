@@ -58,7 +58,7 @@ A seventh repository, `github.com/farizfadian/crypt-family-compat`, was started 
 
 ## 🏗️ Java Interop Context
 
-Typical deployment: a Go or Rust API and a Java service (for example JasperReport for PDF/Excel) read the SAME encrypted config. If the Java side reads it with Jasypt itself, any Rust service in such a setup must use `JasyptEncryptor`. If the Java side uses JavaCrypt (released 2026-12-08), it can read all three modes and `Encryptor` is the better choice.
+Typical deployment: a Go or Rust API and a Java service (for example JasperReport for PDF/Excel) read the SAME encrypted config. If the Java side reads it with Jasypt itself, any Rust service in such a setup must use `JasyptEncryptor`. If the Java side uses JavaCrypt (`io.github.farizfadian:javacrypt` 1.0.0, on Maven Central since 2026-12-08), it can read all three modes and `Encryptor` is the better choice.
 
 ```rust
 // ✅ CORRECT when Java Jasypt must read the value

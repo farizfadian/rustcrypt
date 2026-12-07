@@ -53,7 +53,7 @@ If you are coming from the Java/Spring Boot world, or you run services in severa
 | NodeCrypt | Node 18+ | `npm i nodecrypt-jasypt` |
 | PHPCrypt | PHP 8.1+ | `composer require farizfadian/phpcrypt` |
 | **RustCrypt** | **Rust 1.75+** | **`cargo add rustcrypt-jasypt`** |
-| JavaCrypt | Java 8+ | `javacrypt-1.0.0.jar` from its [GitHub releases](https://github.com/farizfadian/javacrypt/releases) |
+| JavaCrypt | Java 8+ | Maven `io.github.farizfadian:javacrypt` |
 | Jasypt | Java | Maven `org.jasypt:jasypt` |
 
 An `ENC(...)` value does not record how it was encrypted, so both sides must use the same mode. Java Jasypt itself reads only the `JasyptEncryptor` mode; JavaCrypt reads all three.
