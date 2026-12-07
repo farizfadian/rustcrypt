@@ -17,7 +17,7 @@
 If you are coming from the Java/Spring Boot world, or you run services in several languages that must read the *same* encrypted configuration, RustCrypt is for you! It provides:
 
 - ✅ **Familiar `ENC(...)` pattern** - Just like Jasypt in Spring Boot
-- ✅ **Cross-language** - Byte-compatible with GoCrypt, PyCrypt, NodeCrypt, PHPCrypt and Java Jasypt
+- ✅ **Cross-language** - Byte-compatible with GoCrypt, PyCrypt, NodeCrypt, PHPCrypt, JavaCrypt and Java Jasypt
 - ✅ **Multiple algorithms** - From legacy Jasypt compatibility to modern AES-256-GCM
 - ✅ **Pure Rust** - RustCrypto crates only; no OpenSSL, no C build step, DES works everywhere
 - ✅ **Config loaders** - `.env`, YAML and JSON with automatic decryption
@@ -38,7 +38,8 @@ If you are coming from the Java/Spring Boot world, or you run services in severa
 │   📦 NodeCrypt   github.com/farizfadian/nodecrypt   (Node.js)   │
 │   🐘 PHPCrypt    github.com/farizfadian/phpcrypt    (PHP)       │
 │   🦀 RustCrypt   github.com/farizfadian/rustcrypt   (Rust)      │
-│   ☕ Jasypt      jasypt.org                         (Java)      │
+│   ☕ JavaCrypt   github.com/farizfadian/javacrypt   (Java)      │
+│   ☕ Jasypt      jasypt.org                         (original)  │
 │                                                                  │
 │   ALL USE THE SAME ENC(...) FORMAT!                             │
 │                                                                  │
@@ -52,7 +53,10 @@ If you are coming from the Java/Spring Boot world, or you run services in severa
 | NodeCrypt | Node 18+ | `npm i nodecrypt-jasypt` |
 | PHPCrypt | PHP 8.1+ | `composer require farizfadian/phpcrypt` |
 | **RustCrypt** | **Rust 1.75+** | **`cargo add rustcrypt-jasypt`** |
+| JavaCrypt | Java 8+ | `javacrypt-1.0.0.jar` from its [GitHub releases](https://github.com/farizfadian/javacrypt/releases) |
 | Jasypt | Java | Maven `org.jasypt:jasypt` |
+
+An `ENC(...)` value does not record how it was encrypted, so both sides must use the same mode. Java Jasypt itself reads only the `JasyptEncryptor` mode; JavaCrypt reads all three.
 
 ---
 
@@ -127,9 +131,9 @@ RustCrypt provides three encryptors for different use cases:
 
 | Encryptor | Algorithm | Security | Java compatible? | Use Case |
 |-----------|-----------|----------|------------------|----------|
-| `Encryptor` | AES-256-GCM + PBKDF2-HMAC-SHA256 | ⭐⭐⭐⭐⭐ | ❌ No | **Recommended** when only family members read the value |
-| `JasyptStrongEncryptor` | PBKDF2-HMAC-SHA256 + AES-256-CBC | ⭐⭐⭐⭐ | family format | Stronger Jasypt-style mode shared inside the family |
-| `JasyptEncryptor` | PBEWithMD5AndDES | ⭐⭐ | ✅ Yes | Legacy Jasypt compatibility (Java) |
+| `Encryptor` | AES-256-GCM + PBKDF2-HMAC-SHA256 | ⭐⭐⭐⭐⭐ | Jasypt ❌, JavaCrypt ✅ | **Recommended** when only family members read the value |
+| `JasyptStrongEncryptor` | PBKDF2-HMAC-SHA256 + AES-256-CBC | ⭐⭐⭐⭐ | Jasypt ❌, JavaCrypt ✅ | Stronger Jasypt-style mode shared inside the family |
+| `JasyptEncryptor` | PBEWithMD5AndDES | ⭐⭐ | Jasypt ✅, JavaCrypt ✅ | Legacy Jasypt compatibility (Java) |
 
 ### Which encryptor should I use?
 
@@ -137,7 +141,7 @@ RustCrypt provides three encryptors for different use cases:
 use rustcrypt_jasypt::{Encryptor, JasyptEncryptor, JasyptStrongEncryptor};
 
 // ═══════════════════════════════════════════════════════════════════════════
-// RECOMMENDED: only Rust/Go/Python/Node/PHP services read the value
+// RECOMMENDED: only family libraries read the value (Rust, Go, Python, Node, PHP, JavaCrypt)
 // ═══════════════════════════════════════════════════════════════════════════
 let enc = Encryptor::new(password)?;
 
@@ -152,7 +156,7 @@ let enc = JasyptEncryptor::new(password)?;
 let enc = JasyptStrongEncryptor::new(password)?;
 ```
 
-**Rule of thumb:** when a Java service (for example JasperReport) reads the same `.env`, always use `JasyptEncryptor`. `Encryptor` values cannot be read by Java.
+**Rule of thumb:** when a Java service reads the same `.env` through Jasypt itself, always use `JasyptEncryptor`: Jasypt cannot read `Encryptor` values. A Java service that uses [JavaCrypt](https://github.com/farizfadian/javacrypt) instead can read all three modes, so there `Encryptor` is the better choice.
 
 ---
 
@@ -341,8 +345,11 @@ The commands, flags, messages and exit codes mirror `gocrypt-cli`, `pycrypt` and
 │ PyCrypt JasyptEnc      → JasyptEncryptor           ✅ YES       │
 │ NodeCrypt JasyptEnc    → JasyptEncryptor           ✅ YES       │
 │ PHPCrypt JasyptEnc     → JasyptEncryptor           ✅ YES       │
+│ JavaCrypt JasyptEnc    → JasyptEncryptor           ✅ YES       │
 │ GoCrypt Encryptor      → Encryptor                 ✅ YES       │
+│ JavaCrypt Encryptor    → Encryptor                 ✅ YES       │
 │ GoCrypt StrongEnc      → JasyptStrongEncryptor     ✅ YES       │
+│ JavaCrypt StrongEnc    → JasyptStrongEncryptor     ✅ YES       │
 │ JasyptEncryptor        → Java Jasypt               ✅ YES       │
 │ Encryptor              → Java Jasypt               ❌ NO        │
 │ Java Jasypt (default)  → Encryptor                 ❌ NO        │
@@ -386,6 +393,8 @@ enc.decrypt("sIAlbZnxY3KGqbnsHk+t2w==");   // "hello"
 - `tests/fixtures/gocrypt_vectors.json` holds values produced by GoCrypt v1.0.0 for all three modes (ASCII, punctuation, 200 characters, UTF-8 with emoji), plus fixed-salt vectors computed with GoCrypt's own KDF and cipher code. `cargo test` asserts that RustCrypt decrypts every one of them and reproduces the fixed-salt outputs byte-for-byte.
 - `cargo test -- --ignored` (with `gocrypt-cli` on `PATH` or `GOCRYPT_CLI=/path/to/gocrypt-cli`) round-trips live in both directions.
 - `scripts/cross-check.ps1` runs the same round trips against `gocrypt-cli`, `pycrypt` and `nodecrypt` when they are installed.
+- JavaCrypt 1.0.0 (the released `javacrypt-1.0.0.jar`) was run against the released `rustcrypt` 1.0.0 on 2026-12-08: all three modes, both directions, including a non-ASCII password and value. JavaCrypt's and PHPCrypt's own CI also run live round trips against the released `rustcrypt` binary.
+- Use PyCrypt 1.0.1 or newer. PyCrypt 1.0.0 wrote default-mode values with a 16-byte nonce that no other family library, RustCrypt included, can read.
 
 ---
 
@@ -436,7 +445,7 @@ Please report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 
 ## ⚠️ Known Issues
 
-- **`JasyptStrongEncryptor` is not byte-identical to Java Jasypt's `PBEWithHmacSHA256AndAES_256`.** Real Jasypt prepends a random IV (`salt ‖ iv ‖ ciphertext`); the family format derives the IV from PBKDF2 (`salt ‖ ciphertext`). It is fully interoperable with GoCrypt, PyCrypt, NodeCrypt and PHPCrypt, and will only change in a coordinated release of all five libraries.
+- **`JasyptStrongEncryptor` is not byte-identical to Java Jasypt's `PBEWithHmacSHA256AndAES_256`.** Real Jasypt prepends a random IV (`salt ‖ iv ‖ ciphertext`); the family format derives the IV from PBKDF2 (`salt ‖ ciphertext`). It is fully interoperable with GoCrypt, PyCrypt, NodeCrypt, PHPCrypt and JavaCrypt, and will only change in a coordinated release of all six libraries.
 - **`JasyptEncryptor` uses DES and MD5**, which are weak by modern standards, and DES-CBC has no integrity check: decrypting with a wrong password usually fails with `Error::DecryptionFailed` but can occasionally return garbage. Use it for Java compatibility only.
 - **`ConfigLoader::set_to_env` mutates the process environment.** Call it during single-threaded start-up, before other threads read environment variables.
 - **`load_yaml` is a flat line parser** (`key: value`), the same simplification as GoCrypt. Use a YAML crate plus `decrypt_map` for complex documents.
@@ -552,7 +561,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 - Inspired by [Jasypt](http://www.jasypt.org/) - Java Simplified Encryption
 - Built on the pure-Rust [RustCrypto](https://github.com/RustCrypto) crates
-- Sibling libraries: [GoCrypt](https://github.com/farizfadian/gocrypt), [PyCrypt](https://github.com/farizfadian/pycrypt), [NodeCrypt](https://github.com/farizfadian/nodecrypt), [PHPCrypt](https://github.com/farizfadian/phpcrypt)
+- Sibling libraries: [GoCrypt](https://github.com/farizfadian/gocrypt), [PyCrypt](https://github.com/farizfadian/pycrypt), [NodeCrypt](https://github.com/farizfadian/nodecrypt), [PHPCrypt](https://github.com/farizfadian/phpcrypt), [JavaCrypt](https://github.com/farizfadian/javacrypt)
 
 ---
 

@@ -39,9 +39,10 @@ Release     : Auto-publish via GitHub Actions on tag push (v*)
 │   📦 NodeCrypt  github.com/farizfadian/nodecrypt   (Node.js)    │
 │   🐘 PHPCrypt   github.com/farizfadian/phpcrypt    (PHP)        │
 │   🦀 RustCrypt  github.com/farizfadian/rustcrypt   (Rust)       │
-│   ☕ Jasypt     jasypt.org                         (Java)       │
+│   ☕ JavaCrypt  github.com/farizfadian/javacrypt   (Java)       │
+│   ☕ Jasypt     jasypt.org                         (original)   │
 │                                                                  │
-│   ALL USE JasyptEncryptor FOR CROSS-LANGUAGE COMPATIBILITY!    │
+│   SAME MODE ON BOTH SIDES: default, --jasypt, --jasypt-strong   │
 │                                                                  │
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -49,17 +50,21 @@ Release     : Auto-publish via GitHub Actions on tag push (v*)
 **GoCrypt is the reference implementation.** When in doubt, match GoCrypt byte-for-byte.
 Never "improve" a wire format on your own: a value encrypted by any member must decrypt in every other member.
 
+An `ENC(...)` value does not record its mode. The six family libraries read all three modes from each other. Java Jasypt itself reads only the `--jasypt` mode.
+
+A seventh repository, `github.com/farizfadian/crypt-family-compat`, was started on 2026-12-08 to run all six libraries against each other in CI and to hold the shared spec and golden vectors. Check its state before relying on it.
+
 ---
 
 ## 🏗️ Java Interop Context
 
-Typical deployment: a Go or Rust API and a Java service (for example JasperReport for PDF/Excel) read the SAME encrypted config. Any Rust service in such a setup must use `JasyptEncryptor`.
+Typical deployment: a Go or Rust API and a Java service (for example JasperReport for PDF/Excel) read the SAME encrypted config. If the Java side reads it with Jasypt itself, any Rust service in such a setup must use `JasyptEncryptor`. If the Java side uses JavaCrypt (released 2026-12-08), it can read all three modes and `Encryptor` is the better choice.
 
 ```rust
-// ✅ CORRECT when Java must read the value
+// ✅ CORRECT when Java Jasypt must read the value
 let enc = JasyptEncryptor::new(password)?;
 
-// ❌ WRONG - Java cannot read AES-GCM
+// ❌ WRONG for Jasypt - it cannot read AES-GCM (JavaCrypt can)
 let enc = Encryptor::new(password)?;
 ```
 
@@ -103,11 +108,11 @@ rustcrypt/
 
 ## 🔐 Three Encryptors
 
-| Type | Algorithm | Java Compatible? | Notes |
-|------|-----------|------------------|-------|
-| `Encryptor` | AES-256-GCM | ❌ NO | family-internal, authenticated |
+| Type | Algorithm | Java Jasypt reads it? | Notes |
+|------|-----------|-----------------------|-------|
+| `Encryptor` | AES-256-GCM | ❌ NO | family-internal, authenticated; from Java only through JavaCrypt |
 | `JasyptEncryptor` | PBEWithMD5AndDES | ✅ YES | Jasypt default, Java interop |
-| `JasyptStrongEncryptor` | PBEWithHmacSHA256AndAES_256 (family format) | family only | see Known Issues |
+| `JasyptStrongEncryptor` | PBEWithHmacSHA256AndAES_256 (family format) | ❌ NO | family only, see Known Issues; from Java only through JavaCrypt |
 
 ## 📐 Wire Formats (MUST match GoCrypt exactly)
 
@@ -140,7 +145,7 @@ Decrypt: reject if decoded length `< salt_size + 12`. Any GCM auth failure → `
 
 Decrypt: reject if decoded length `< 16` or ciphertext length not a multiple of 8 → `Error::InvalidJasyptData`. Invalid padding → `Error::DecryptionFailed`.
 
-DES-CBC has no integrity check: a wrong password may yield garbage instead of an error (same caveat as the other 4 libraries; RustCrypt additionally rejects non-UTF-8 garbage).
+DES-CBC has no integrity check: a wrong password may yield garbage instead of an error (same caveat as the other family libraries; RustCrypt additionally rejects non-UTF-8 garbage).
 
 ### `JasyptStrongEncryptor` - "PBEWithHmacSHA256AndAES_256" (family format)
 
@@ -154,7 +159,7 @@ DES-CBC has no integrity check: a wrong password may yield garbage instead of an
 
 Decrypt: reject if decoded length `< salt_size + 16` or ciphertext not a multiple of 16 → `Error::InvalidJasyptData`. Invalid padding → `Error::DecryptionFailed`.
 
-⚠️ This is the format used by GoCrypt/PyCrypt/NodeCrypt/PHPCrypt and is self-consistent across the family, but it is **not byte-identical to Java Jasypt's real `PBEWithHmacSHA256AndAES_256`** (real Jasypt uses a random IV prepended: `salt ‖ iv ‖ ct`). **Match GoCrypt anyway.** Any move to the true Jasypt layout is a coordinated v1.1 across all five libraries.
+⚠️ This is the format used by GoCrypt/PyCrypt/NodeCrypt/PHPCrypt/JavaCrypt and is self-consistent across the family, but it is **not byte-identical to Java Jasypt's real `PBEWithHmacSHA256AndAES_256`** (real Jasypt uses a random IV prepended: `salt ‖ iv ‖ ct`). **Match GoCrypt anyway.** Any move to the true Jasypt layout is a coordinated release across all six libraries.
 
 ### Shared helpers
 
@@ -254,9 +259,12 @@ Only the rows below were executed. A matching layout on paper is not a test: PyC
 | Java Jasypt 1.9.3 (JDK 25) | `--jasypt`, both directions | ✅ 2026-11-19, including non-ASCII plaintext and a non-ASCII password |
 | Java Jasypt 1.9.3 | default and `--jasypt-strong` | ❌ by design: Jasypt cannot read either (confirmed 2026-11-19) |
 | JDK only (`AES/GCM/NoPadding` + `PBKDF2WithHmacSHA256`) | default, both directions | ✅ 2026-11-19, including a non-ASCII password |
+| JavaCrypt 1.0.0 (released jar, sha256 checked) | all three, both directions | ✅ 2026-12-08 on Windows with JDK 25, against the released `rustcrypt` 1.0.0: 36 round trips through arguments (three ASCII values) and 6 through `encrypt-file` / `decrypt-file` with a non-ASCII password and value. JavaCrypt's CI repeats live round trips against `rustcrypt` 1.0.0 on Linux, Windows and macOS |
 | NodeCrypt | default, NodeCrypt → RustCrypt | ✅ 2026-11-19 (manual run by Fariz, NodeCrypt version not recorded) |
 | PyCrypt | default | ❌ with PyCrypt 1.0.0 (16-byte GCM nonce); fixed in PyCrypt 1.0.1, which its own session reports as checked against RustCrypt |
-| PHPCrypt | any | never run (PHP is not installed on this machine) |
+| PHPCrypt | any | not run from this repository. PHPCrypt 1.0.1's CI `interop` job runs live round trips against the released `rustcrypt` 1.0.0, all three modes, both directions, according to its own `CLAUDE.md` |
+
+On Windows, `java.exe` receives its arguments in the system code page, so a non-ASCII password or value has to reach JavaCrypt through `JAVACRYPT_PASSWORD` and the file commands. That is an argument-encoding limit of the JVM, not a format difference.
 
 ---
 
@@ -294,7 +302,7 @@ Only the rows below were executed. A matching layout on paper is not a test: PyC
 | CI | ✅ GitHub Actions (ubuntu/windows/macos × stable/1.75, clippy, doc, audit, publish dry-run) |
 | Release | ✅ Workflow ready: on `git tag v*` + push → GitHub Release with 5 archives + 5 raw binaries (`rustcrypt-windows-amd64.exe`, ...) + `checksums.txt` → `cargo publish` |
 | Token | `CARGO_REGISTRY_TOKEN` (crates.io API token) as GitHub Actions secret in farizfadian/rustcrypt |
-| Cross-language tested | ✅ GoCrypt (all modes, both directions) and Java Jasypt 1.9.3 (`--jasypt`, both directions). Others: see the table under "Testing Status". PHPCrypt is untested |
+| Cross-language tested | ✅ GoCrypt and JavaCrypt 1.0.0 (all modes, both directions), Java Jasypt 1.9.3 (`--jasypt`, both directions). Others: see the table under "Testing Status" |
 
 ### Publish log
 - 2026-09-22: tag v1.0.0 pushed -> Release workflow run 35660085477 green (checks, GitHub Release with 5 binaries + sha256, cargo publish). crates.io: https://crates.io/crates/rustcrypt-jasypt/1.0.0 | docs: https://docs.rs/rustcrypt-jasypt/1.0.0
