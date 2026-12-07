@@ -317,7 +317,7 @@ rustcrypt decrypt-file -p mySecret -i .env.encrypted -o .env.plain
 # Use the Java Jasypt compatible algorithm
 rustcrypt encrypt -p mySecret -v "secret" --jasypt
 
-# Use the strong algorithm
+# Use the family's strong algorithm (Java Jasypt cannot read it)
 rustcrypt encrypt -p mySecret -v "secret" --jasypt-strong
 
 # Raw base64 without the ENC(...) wrapper

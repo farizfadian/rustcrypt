@@ -78,7 +78,7 @@ struct Common {
     #[arg(long, conflicts_with = "jasypt_strong")]
     jasypt: bool,
 
-    /// Use Jasypt strong algorithm (PBEWithHmacSHA256AndAES_256)
+    /// Use the family's strong algorithm (PBKDF2 + AES-256-CBC). Java Jasypt cannot read it
     #[arg(long)]
     jasypt_strong: bool,
 }

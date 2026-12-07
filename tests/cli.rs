@@ -366,6 +366,21 @@ fn help_ends_with_family_footer() {
 }
 
 #[test]
+fn help_does_not_present_strong_mode_as_java_jasypt() {
+    // The strong mode is the family's own format. Real Jasypt cannot read it,
+    // so the help text must not read as if it could.
+    for sub in ["encrypt", "decrypt", "encrypt-file", "decrypt-file"] {
+        rustcrypt()
+            .args([sub, "--help"])
+            .assert()
+            .success()
+            .stdout(predicate::str::contains("family's strong algorithm"))
+            .stdout(predicate::str::contains("Java Jasypt cannot read it"))
+            .stdout(predicate::str::contains("Jasypt strong algorithm").not());
+    }
+}
+
+#[test]
 fn no_args_prints_usage_and_fails() {
     rustcrypt()
         .assert()

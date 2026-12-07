@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `serde_json` is now required at 1.0.157 or newer, and `Cargo.lock` pins that version. Older versions can overflow the stack when untrusted input is parsed into `serde_json::Value` ([RUSTSEC-2026-0650](https://rustsec.org/advisories/RUSTSEC-2026-0650)), which is what `ConfigLoader::load_json` does. Only `load_json` on a JSON file from an untrusted source is affected: the result is a crash, not a disclosure. The encryptors, the `.env` and YAML loaders and the `rustcrypt` CLI never parse JSON. If you use rustcrypt-jasypt 1.0.0, `cargo update -p serde_json` gives you the fixed version without waiting for a new release. [RUSTSEC-2026-0649](https://rustsec.org/advisories/RUSTSEC-2026-0649), fixed in the same `serde_json` version, concerns `RawValue`, which this crate does not use.
 
 ### Changed
+- CLI help: `--jasypt-strong` is now described as the family's strong algorithm that Java Jasypt cannot read. It used to say "Jasypt strong algorithm". Help text only; behaviour is unchanged.
 - GitHub Releases now also carry the CLI as directly downloadable binaries (`rustcrypt-windows-amd64.exe`, `rustcrypt-linux-amd64`, `rustcrypt-linux-arm64`, `rustcrypt-darwin-amd64`, `rustcrypt-darwin-arm64`) with a `checksums.txt`, next to the existing archives. Added to the 1.0.0 release as well; the crate itself is unchanged.
 
 ### Planned
