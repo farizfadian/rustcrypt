@@ -10,6 +10,7 @@
 //! | [PyCrypt](https://github.com/farizfadian/pycrypt) | Python | `pycrypt-jasypt` |
 //! | [NodeCrypt](https://github.com/farizfadian/nodecrypt) | Node.js | `nodecrypt-jasypt` |
 //! | [PHPCrypt](https://github.com/farizfadian/phpcrypt) | PHP | `farizfadian/phpcrypt` |
+//! | [JavaCrypt](https://github.com/farizfadian/javacrypt) | Java | `io.github.farizfadian:javacrypt` |
 //! | **RustCrypt** (this crate) | Rust | `rustcrypt-jasypt` |
 //! | [Jasypt](http://www.jasypt.org/) | Java | the original |
 //!
@@ -23,6 +24,9 @@
 //! | [`Encryptor`] | AES-256-GCM, PBKDF2-HMAC-SHA256 | no | only family members read the value; authenticated encryption |
 //! | [`JasyptEncryptor`] | `PBEWithMD5AndDES` | **yes** | the config is shared with Java Jasypt (e.g. a JasperReport service) |
 //! | [`JasyptStrongEncryptor`] | PBKDF2-HMAC-SHA256, AES-256-CBC | family format only | a stronger Jasypt-style mode shared inside the family |
+//!
+//! Java Jasypt itself reads only the [`JasyptEncryptor`] mode. A Java service
+//! that uses JavaCrypt reads all three.
 //!
 //! ## Quick start
 //!
@@ -167,7 +171,7 @@
 //! * [`JasyptStrongEncryptor`] uses the family's layout, which is **not**
 //!   byte-identical to Java Jasypt's real `PBEWithHmacSHA256AndAES_256`
 //!   (Java prepends a random IV). It is fully interoperable with GoCrypt,
-//!   PyCrypt, NodeCrypt and PHPCrypt.
+//!   PyCrypt, NodeCrypt, PHPCrypt and JavaCrypt.
 //! * [`JasyptEncryptor`] relies on DES and MD5, which are weak by modern
 //!   standards, and has no integrity check: a wrong password can occasionally
 //!   yield garbage instead of an error. Use it for Java compatibility only.

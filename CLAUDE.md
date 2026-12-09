@@ -52,7 +52,7 @@ Never "improve" a wire format on your own: a value encrypted by any member must 
 
 An `ENC(...)` value does not record its mode. The six family libraries read all three modes from each other. Java Jasypt itself reads only the `--jasypt` mode.
 
-A seventh repository, `github.com/farizfadian/crypt-family-compat`, was started on 2026-12-08 to run all six libraries against each other in CI and to hold the shared spec and golden vectors. Check its state before relying on it.
+A seventh repository, `github.com/farizfadian/crypt-family-compat`, runs all six libraries and Java Jasypt 1.9.3 against each other in CI (workflow `Matrix`: every push, weekly, and on demand) and holds the shared `SPEC.md` and the golden vectors. It installs every member from its release, pinned by checksum, so its own session has to raise the RustCrypt pin after a RustCrypt release. To test an unreleased commit of this repository against the whole family before tagging: `gh workflow run matrix.yml -R farizfadian/crypt-family-compat -f sources='rustcrypt=git@main'` (check first that no Matrix run is in progress, the workflow cancels it).
 
 ---
 
@@ -245,7 +245,7 @@ loader.set_to_env(".env")?;
 | tests/cross_language.rs | 4 + 2 ignored | 12 GoCrypt vectors; ignored tests shell out to gocrypt-cli |
 | tests/config_loader.rs | 14 | env/yaml/json/set_to_env, Jasypt + boxed encryptors |
 | tests/cli.rs | 17 | assert_cmd end-to-end incl. encrypt-file/decrypt-file, help text of the strong mode |
-| doctests | 8 | crate docs + type docs |
+| doctests | 12 | crate docs + type docs (9 without default features) |
 
 Cross-language: ✅ RustCrypt decrypts every GoCrypt v1.0.0 vector; ✅ gocrypt-cli decrypts RustCrypt output (all 3 modes); fixed-salt outputs are byte-identical to GoCrypt.
 
@@ -260,6 +260,7 @@ Only the rows below were executed. A matching layout on paper is not a test: PyC
 | Java Jasypt 1.9.3 | default and `--jasypt-strong` | ❌ by design: Jasypt cannot read either (confirmed 2026-11-19) |
 | JDK only (`AES/GCM/NoPadding` + `PBKDF2WithHmacSHA256`) | default, both directions | ✅ 2026-11-19, including a non-ASCII password |
 | JavaCrypt 1.0.0 (released jar, sha256 checked) | all three, both directions | ✅ 2026-12-08 on Windows with JDK 25, against the released `rustcrypt` 1.0.0: 36 round trips through arguments (three ASCII values) and 6 through `encrypt-file` / `decrypt-file` with a non-ASCII password and value. JavaCrypt's CI repeats live round trips against `rustcrypt` 1.0.0 on Linux, Windows and macOS |
+| crypt-family-compat matrix (all six members + Jasypt 1.9.3, from their releases) | all three, every pair in both directions | ✅ 2026-12-08, Linux, run 47925768115: 1470 cells, 1220 PASS, 0 FAIL, 0 SKIP, 250 expected "no" (counted from that run's `matrix.json` on 2026-12-10). `rustcrypt` 1.0.0 is in 390 cells: 350 PASS; the other 40 are Jasypt with the default and strong modes |
 | NodeCrypt | default, NodeCrypt → RustCrypt | ✅ 2026-11-19 (manual run by Fariz, NodeCrypt version not recorded) |
 | PyCrypt | default | ❌ with PyCrypt 1.0.0 (16-byte GCM nonce); fixed in PyCrypt 1.0.1, which its own session reports as checked against RustCrypt |
 | PHPCrypt | any | not run from this repository. PHPCrypt 1.0.1's CI `interop` job runs live round trips against the released `rustcrypt` 1.0.0, all three modes, both directions, according to its own `CLAUDE.md` |

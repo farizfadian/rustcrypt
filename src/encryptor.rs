@@ -65,10 +65,11 @@ impl Gcm {
 /// AES-256-GCM encryptor with PBKDF2-HMAC-SHA256 key derivation.
 ///
 /// This is the recommended encryptor for values that only need to be read by
-/// members of the GoCrypt/PyCrypt/NodeCrypt/PHPCrypt/RustCrypt family. It
-/// provides authenticated encryption, so a wrong password or tampered
-/// ciphertext is always detected. **It is not readable by Java Jasypt**; use
-/// [`JasyptEncryptor`](crate::JasyptEncryptor) for that.
+/// members of the family (GoCrypt, PyCrypt, NodeCrypt, PHPCrypt, JavaCrypt and
+/// RustCrypt). It provides authenticated encryption, so a wrong password or
+/// tampered ciphertext is always detected. **It is not readable by Java
+/// Jasypt**; use [`JasyptEncryptor`](crate::JasyptEncryptor) for that. A Java
+/// service can read it through JavaCrypt.
 ///
 /// # Wire format
 ///

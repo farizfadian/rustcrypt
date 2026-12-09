@@ -201,12 +201,12 @@ impl fmt::Debug for JasyptEncryptor {
 ///
 /// # Compatibility note
 ///
-/// This is the format shared by GoCrypt, PyCrypt, NodeCrypt, PHPCrypt and
-/// RustCrypt, and it is fully interoperable between them. It is **not**
-/// byte-identical to Java Jasypt's real `PBEWithHmacSHA256AndAES_256`, which
-/// prepends a random IV (`salt ‖ iv ‖ ciphertext`). Do not change this format
-/// here; any move to the true Jasypt layout will be a coordinated release of
-/// all five libraries.
+/// This is the format shared by GoCrypt, PyCrypt, NodeCrypt, PHPCrypt,
+/// JavaCrypt and RustCrypt, and it is fully interoperable between them. It is
+/// **not** byte-identical to Java Jasypt's real `PBEWithHmacSHA256AndAES_256`,
+/// which prepends a random IV (`salt ‖ iv ‖ ciphertext`). Do not change this
+/// format here; any move to the true Jasypt layout will be a coordinated
+/// release of all six libraries.
 ///
 /// Like every CBC mode without a MAC it has no integrity check: a wrong
 /// password usually fails the padding check but can occasionally yield

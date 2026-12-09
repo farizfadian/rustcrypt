@@ -1,10 +1,10 @@
 [package]
 name = "rustcrypt-jasypt"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 rust-version = "1.75"
 authors = ["Fariz Fadian"]
-description = "Jasypt-compatible ENC(...) encryption for Rust configs: AES-256-GCM, PBEWithMD5AndDES and PBEWithHmacSHA256AndAES_256, cross-compatible with GoCrypt, PyCrypt, NodeCrypt and PHPCrypt"
+description = "Jasypt-compatible ENC(...) encryption for Rust configs: AES-256-GCM, PBEWithMD5AndDES and a PBKDF2 + AES-256-CBC mode, cross-compatible with GoCrypt, PyCrypt, NodeCrypt, PHPCrypt and JavaCrypt"
 license = "MIT"
 repository = "https://github.com/farizfadian/rustcrypt"
 homepage = "https://github.com/farizfadian/rustcrypt"

@@ -394,6 +394,7 @@ enc.decrypt("sIAlbZnxY3KGqbnsHk+t2w==");   // "hello"
 - `cargo test -- --ignored` (with `gocrypt-cli` on `PATH` or `GOCRYPT_CLI=/path/to/gocrypt-cli`) round-trips live in both directions.
 - `scripts/cross-check.ps1` runs the same round trips against `gocrypt-cli`, `pycrypt` and `nodecrypt` when they are installed.
 - JavaCrypt 1.0.0 (the released `javacrypt-1.0.0.jar`) was run against the released `rustcrypt` 1.0.0 on 2026-12-08: all three modes, both directions, including a non-ASCII password and value. JavaCrypt's and PHPCrypt's own CI also run live round trips against the released `rustcrypt` binary.
+- The family's compatibility matrix, [crypt-family-compat](https://github.com/farizfadian/crypt-family-compat), installs every member from its release and lets each one decrypt what every other one encrypted, in all three modes, with Java Jasypt 1.9.3 as an outside reference. Its Linux run on 2026-12-08 ([run 47925768115](https://github.com/farizfadian/crypt-family-compat/actions/runs/47925768115)) had 1470 cells and no failure. `rustcrypt` 1.0.0 took part in 390 of them: 350 passed, and the other 40 are Java Jasypt with the default and strong modes, which it cannot read or write by design.
 - Use PyCrypt 1.0.1 or newer. PyCrypt 1.0.0 wrote default-mode values with a 16-byte nonce that no other family library, RustCrypt included, can read.
 
 ---
