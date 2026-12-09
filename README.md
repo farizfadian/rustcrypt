@@ -411,7 +411,7 @@ let enc = Encryptor::new(password)?
 let enc = JasyptEncryptor::new(password)?
     .with_iterations(2_000);   // default: 1_000
 
-// Jasypt strong
+// Family strong mode (Java Jasypt cannot read it)
 let enc = JasyptStrongEncryptor::new(password)?
     .with_iterations(5_000)    // default: 1_000
     .with_salt_size(32);       // default: 16
