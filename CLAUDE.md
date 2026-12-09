@@ -19,7 +19,7 @@ Language    : Rust 2021, MSRV 1.75
 License     : MIT
 Dependencies: pure Rust (RustCrypto: aes, aes-gcm, cbc, des, md-5, sha2, pbkdf2) - NO OpenSSL
 Created     : September 2026
-Status      : ✅ PUBLISHED & TESTED (v1.0.0, 2026-09-22)
+Status      : ✅ PUBLISHED & TESTED (v1.0.1, 2026-12-10; v1.0.0 was 2026-09-22)
 Install     : cargo add rustcrypt-jasypt   |   cargo install rustcrypt-jasypt (CLI)
 Registry    : crates.io (token: CARGO_REGISTRY_TOKEN GitHub secret)
 Release     : Auto-publish via GitHub Actions on tag push (v*)
@@ -260,7 +260,7 @@ Only the rows below were executed. A matching layout on paper is not a test: PyC
 | Java Jasypt 1.9.3 | default and `--jasypt-strong` | ❌ by design: Jasypt cannot read either (confirmed 2026-11-19) |
 | JDK only (`AES/GCM/NoPadding` + `PBKDF2WithHmacSHA256`) | default, both directions | ✅ 2026-11-19, including a non-ASCII password |
 | JavaCrypt 1.0.0 (released jar, sha256 checked) | all three, both directions | ✅ 2026-12-08 on Windows with JDK 25, against the released `rustcrypt` 1.0.0: 36 round trips through arguments (three ASCII values) and 6 through `encrypt-file` / `decrypt-file` with a non-ASCII password and value. JavaCrypt's CI repeats live round trips against `rustcrypt` 1.0.0 on Linux, Windows and macOS |
-| crypt-family-compat matrix (all six members + Jasypt 1.9.3, from their releases) | all three, every pair in both directions | ✅ 2026-12-08, Linux, run 47925768115: 1470 cells, 1220 PASS, 0 FAIL, 0 SKIP, 250 expected "no" (counted from that run's `matrix.json` on 2026-12-10). `rustcrypt` 1.0.0 is in 390 cells: 350 PASS; the other 40 are Jasypt with the default and strong modes |
+| crypt-family-compat matrix (all six members + Jasypt 1.9.3, from their releases) | all three, every pair in both directions | ✅ 2026-12-08, Linux, run 47925768115: 1470 cells, 1220 PASS, 0 FAIL, 0 SKIP, 250 expected "no" (counted from that run's `matrix.json` on 2026-12-10). `rustcrypt` 1.0.0 is in 390 cells: 350 PASS; the other 40 are Jasypt with the default and strong modes. Repeated on 2026-12-10 with `rustcrypt` 1.0.1 built from commit `c2f9237` (the commit tagged `v1.0.1`), run 48397824788: the same counts |
 | NodeCrypt | default, NodeCrypt → RustCrypt | ✅ 2026-11-19 (manual run by Fariz, NodeCrypt version not recorded) |
 | PyCrypt | default | ❌ with PyCrypt 1.0.0 (16-byte GCM nonce); fixed in PyCrypt 1.0.1, which its own session reports as checked against RustCrypt |
 | PHPCrypt | any | not run from this repository. PHPCrypt 1.0.1's CI `interop` job runs live round trips against the released `rustcrypt` 1.0.0, all three modes, both directions, according to its own `CLAUDE.md` |
@@ -298,7 +298,7 @@ On Windows, `java.exe` receives its arguments in the system code page, so a non-
 
 | Item | Status |
 |------|--------|
-| Published | ✅ v1.0.0 on crates.io (2026-09-22) + GitHub Release with 5 binaries |
+| Published | ✅ v1.0.1 on crates.io (2026-12-10) + GitHub Release with 5 archives, 5 raw binaries and `checksums.txt`. v1.0.0 (2026-09-22) stays available |
 | Install | `cargo add rustcrypt-jasypt` / `cargo install rustcrypt-jasypt` |
 | CI | ✅ GitHub Actions (ubuntu/windows/macos × stable/1.75, clippy, doc, audit, publish dry-run) |
 | Release | ✅ Workflow ready: on `git tag v*` + push → GitHub Release with 5 archives + 5 raw binaries (`rustcrypt-windows-amd64.exe`, ...) + `checksums.txt` → `cargo publish` |
@@ -307,6 +307,11 @@ On Windows, `java.exe` receives its arguments in the system code page, so a non-
 
 ### Publish log
 - 2026-09-22: tag v1.0.0 pushed -> Release workflow run 35660085477 green (checks, GitHub Release with 5 binaries + sha256, cargo publish). crates.io: https://crates.io/crates/rustcrypt-jasypt/1.0.0 | docs: https://docs.rs/rustcrypt-jasypt/1.0.0
+- 2026-12-10 (UTC+7; 2026-12-09 20:35 UTC): tag v1.0.1 pushed on commit `c2f9237` -> Release workflow run 48399332755 green. First run of the whole chain from a tag: checks, GitHub Release, 5 archives, raw binaries + `checksums.txt` (16 assets), cargo publish. Maintenance release: `serde_json` floor 1.0.157 (RUSTSEC-2026-0650), `--jasypt-strong` help text, docs with JavaCrypt; wire formats and API unchanged.
+  - Before the tag, on that commit: full local gate, CI 8/8, and the crypt-family-compat Matrix with `rustcrypt=git@main` (run 48397824788: 1470 cells, 0 FAIL, 0 SKIP).
+  - After the release: the downloaded `rustcrypt-windows-amd64.exe` matches `checksums.txt`; 45 round trips with it against `gocrypt-cli` 1.0.0 and `rustcrypt` 1.0.0 (three modes, both directions) passed; `cargo install rustcrypt-jasypt --version 1.0.1 --locked` builds from crates.io.
+  - crates.io: https://crates.io/crates/rustcrypt-jasypt/1.0.1 | docs: https://docs.rs/rustcrypt-jasypt/1.0.1
+  - Sibling CI (PHPCrypt, JavaCrypt) and the compat matrix pin `rustcrypt` v1.0.0 by tag and checksum; they keep working and raise their pins themselves.
 
 ### How to release a new version
 ```bash
