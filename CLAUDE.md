@@ -311,7 +311,7 @@ On Windows, `java.exe` receives its arguments in the system code page, so a non-
   - Before the tag, on that commit: full local gate, CI 8/8, and the crypt-family-compat Matrix with `rustcrypt=git@main` (run 48397824788: 1470 cells, 0 FAIL, 0 SKIP).
   - After the release: the downloaded `rustcrypt-windows-amd64.exe` matches `checksums.txt`; 45 round trips with it against `gocrypt-cli` 1.0.0 and `rustcrypt` 1.0.0 (three modes, both directions) passed; `cargo install rustcrypt-jasypt --version 1.0.1 --locked` builds from crates.io.
   - crates.io: https://crates.io/crates/rustcrypt-jasypt/1.0.1 | docs: https://docs.rs/rustcrypt-jasypt/1.0.1
-  - Sibling CI (PHPCrypt, JavaCrypt) and the compat matrix pin `rustcrypt` v1.0.0 by tag and checksum; they keep working and raise their pins themselves.
+  - PHPCrypt's CI and the compat matrix pin `rustcrypt` v1.0.0 by tag and sha256, JavaCrypt's CI by tag (`RUSTCRYPT_VERSION`). None fetches "latest", so they keep working; their own sessions raise the pins. Until the compat pin is raised, its push and weekly runs test `rustcrypt` 1.0.0. The released 1.0.1 binaries themselves were run only on Windows (see above); the matrix ran 1.0.1 built from source.
 
 ### How to release a new version
 ```bash
